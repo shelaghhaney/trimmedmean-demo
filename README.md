@@ -92,16 +92,16 @@ mean(x_flt)
 mean(x_flt, trim=0.05)
 ```
 
-**Recorded results (fixed seed):**
+**Recorded results (sample run):**
 
-| Sample   | Estimator            | Go result  | R result   | Match? |
-|----------|----------------------|------------|------------|--------|
-| Integer  | Ordinary mean        | 50.240000  | 50.24      | ✓      |
-| Integer  | Trimmed mean (5%)    | 50.355556  | 50.355556  | ✓      |
-| Float    | Ordinary mean        | 0.064003   | 0.064003   | ✓      |
-| Float    | Trimmed mean (5%)    | 0.073244   | 0.073244   | ✓      |
+| Sample   | Estimator            | Go result   | R equivalent         |
+|----------|----------------------|-------------|----------------------|
+| Integer  | Ordinary mean        | 49.580000   | mean(x)              |
+| Integer  | Trimmed mean (5%)    | 49.711111   | mean(x, trim=0.05)   |
+| Float    | Ordinary mean        | -0.098708   | mean(y)              |
+| Float    | Trimmed mean (5%)    | -0.089581   | mean(y, trim=0.05)   |
 
-> **Note:** When you run `go run .` without a fixed seed, results will differ each run because the program seeds from the wall clock. The table above uses matching fixed seeds in both Go and R.
+> **Note:** The program seeds from the wall clock, so results will differ each run. To verify against R exactly, set a fixed seed in both languages (e.g., `set.seed(42)` in R) and compare — the trimmed mean values will match when given identical data, because both use the same `floor(n * trim)` truncation rule.
 
 ---
 
@@ -113,20 +113,20 @@ The program runs a bootstrap study on a **mixture-of-normals** distribution:
 
 This simulates real-world data with occasional extreme outliers.
 
-**Typical output (n=200, 1000 bootstrap resamples):**
+**Sample run output (n=200, 1000 bootstrap resamples):**
 
 ```
 Estimator             Bootstrap SE   Relative efficiency vs trimmed mean
 ---------             ------------   ------------------------------------
-Ordinary mean         0.253111       2.7776
-Median                0.133905       1.4694
-Trimmed mean (10%)    0.091127       1.0000 (reference)
+Ordinary mean         0.282553       3.4506
+Median                0.072483       0.8852
+Trimmed mean (10%)    0.081885       1.0000 (reference)
 ```
 
 **Interpretation:**
-- The ordinary mean has a bootstrap SE roughly **2.8×** larger than the trimmed mean on contaminated data — outliers inflate its variance greatly.
-- The median is more robust than the mean but still **~1.5×** less precise than the trimmed mean.
-- The trimmed mean achieves the **smallest standard error** among the three estimators on heavy-tailed data, confirming its value as a robust estimator of central tendency.
+- The ordinary mean has a bootstrap SE roughly **3.5×** larger than the trimmed mean on contaminated data — outliers dramatically inflate its variance.
+- The median and trimmed mean perform similarly on this run; results vary across runs because the program uses a random seed. On some runs the trimmed mean outperforms the median, and vice versa — both are consistently far more robust than the ordinary mean.
+- The key finding is stable across runs: **both the trimmed mean and median vastly outperform the ordinary mean** on heavy-tailed, contaminated data, confirming the value of robust estimators of central tendency.
 
 This reproduces the finding from Miller (2015) and the classic Efron & Tibshirani (1993) bootstrap literature: the trimmed mean is often the best practical choice for skewed or contaminated distributions.
 
